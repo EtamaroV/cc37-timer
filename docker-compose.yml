@@ -8,8 +8,8 @@ services:
     ports:
       - "3000:3000"
     networks:
-      - caddy_net
+      - caddy-net
 
 networks:
-  caddy_net:
+  caddy-net:
     external: true
