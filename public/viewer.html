@@ -10,18 +10,79 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="/socket.io/socket.io.js"></script>
     <style>
+        @font-face {
+            font-family: 'MagicEnglish';
+            src: url('MagicEnglish.ttf') format('truetype');
+            font-weight: normal;
+            font-style: normal;
+        }
+
         body { background-color: transparent !important; }
+        .font-MagicEnglish {
+            font-family: "MagicEnglish";
+        }
     </style>
 </head>
-<body class="flex items-center justify-center min-h-screen">
+<body class="flex items-center justify-center min-h-screen relative">
 
-<div id="display" class="text-9xl font-bold text-gray-800 tabular-nums drop-shadow-md">
-    05:00
+<div id="audioUnlock" class="fixed inset-0 bg-black/80 flex flex-col items-center justify-center z-50 text-white cursor-pointer" onclick="unlockAudio()">
+    <h2 class="text-4xl font-bold mb-4 font-MagicEnglish">Click to Enable Sound</h2>
+    <p class="text-lg opacity-80">คลิกที่หน้าจอ 1 ครั้งเพื่อเปิดระบบเสียง</p>
+</div>
+
+<div id="display" class="text-[180px] font-bold text-gray-800 tabular-nums drop-shadow-md font-MagicEnglish">
+    08:00
 </div>
 
 <script>
     const socket = io();
     const display = document.getElementById('display');
+    const unlockScreen = document.getElementById('audioUnlock');
+
+    // โหลดเสียงหมดเวลา (Chime)
+    const chimeSound = new Audio('chime.mp3');
+    chimeSound.preload = 'auto'; // สั่งให้เบราว์เซอร์เตรียมไฟล์ไว้ล่วงหน้า
+
+    let audioCtx = null;
+    let isAudioUnlocked = false;
+    let prevTime = -1;
+
+    // ฟังก์ชันสร้างเสียง Beep สดๆ ด้วย Web Audio API (0 Delay แน่นอน)
+    function playInstantBeep() {
+        if (!audioCtx) return;
+
+        const oscillator = audioCtx.createOscillator();
+        const gainNode = audioCtx.createGain();
+
+        // ตั้งค่าความถี่เสียง (800Hz คล้ายเสียงนาฬิกาดิจิทัล)
+        oscillator.type = 'sine';
+        oscillator.frequency.setValueAtTime(800, audioCtx.currentTime);
+
+        // ตั้งค่าความดังและการเฟดเสียงให้สั้นและกระชับ (0.15 วินาที)
+        gainNode.gain.setValueAtTime(1, audioCtx.currentTime);
+        gainNode.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.15);
+
+        oscillator.connect(gainNode);
+        gainNode.connect(audioCtx.destination);
+
+        oscillator.start();
+        oscillator.stop(audioCtx.currentTime + 0.15);
+    }
+
+    // ปลดล็อคระบบเสียงเมื่อคลิกหน้าจอ
+    function unlockAudio() {
+        isAudioUnlocked = true;
+        unlockScreen.style.display = 'none';
+
+        // เริ่มต้น Web Audio API context
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new AudioContext();
+
+        // เล่น Chime เปล่าๆ เพื่อปลดล็อค Audio Element
+        chimeSound.play().catch(()=>{});
+        chimeSound.pause();
+        chimeSound.currentTime = 0;
+    }
 
     function formatTime(seconds) {
         const m = Math.floor(seconds / 60).toString().padStart(2, '0');
@@ -29,10 +90,11 @@
         return `${m}:${s}`;
     }
 
+    unlockAudio()
+
     socket.on('update', (data) => {
         display.innerText = formatTime(data.timeLeft);
 
-        // เปลี่ยนสีเป็นสีแดงถ้าเวลาหมด
         if (data.timeLeft === 0) {
             display.classList.add('text-red-500');
             display.classList.remove('text-gray-800');
@@ -40,6 +102,20 @@
             display.classList.remove('text-red-500');
             display.classList.add('text-gray-800');
         }
+
+        if (isAudioUnlocked && data.isRunning) {
+            // นับถอยหลัง 10 วินาที ใช้สร้างเสียง Beep แบบ Instant
+            if (data.timeLeft <= 10 && data.timeLeft > 0 && data.timeLeft !== prevTime) {
+                playInstantBeep();
+            }
+            // หมดเวลา ใช้เสียง Chime จากไฟล์
+            else if (data.timeLeft === 0 && prevTime !== 0) {
+                chimeSound.currentTime = 0;
+                chimeSound.play().catch(e => console.error("Audio play failed:", e));
+            }
+        }
+
+        prevTime = data.timeLeft;
     });
 </script>
 </body>

@@ -37,7 +37,7 @@ app.get('/oembed', (req, res) => {
 // ให้ Express เสิร์ฟไฟล์ HTML จากโฟลเดอร์ public
 app.use(express.static('public'));
 
-let defaultTime = 300; // ค่าเริ่มต้น 5 นาที (300 วินาที)
+let defaultTime = 480; // ค่าเริ่มต้น 5 นาที (300 วินาที)
 let timeLeft = defaultTime;
 let isRunning = false;
 let timerInterval = null;
