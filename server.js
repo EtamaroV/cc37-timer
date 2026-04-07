@@ -6,6 +6,35 @@ const app = express();
 const server = http.createServer(app);
 const io = new Server(server, { cors: { origin: "*" } });
 
+// --- CANVA & IFRAMELY EMBED FIXES ---
+
+// 1. Set headers to allow Canva to iframe your site
+app.use((req, res, next) => {
+    res.setHeader(
+        "Content-Security-Policy",
+        "frame-ancestors 'self' https://www.canva.com https://canva.com"
+    );
+    res.removeHeader("X-Frame-Options");
+    next();
+});
+
+// 2. Create the oEmbed endpoint
+app.get('/oembed', (req, res) => {
+    // IMPORTANT: Replace 'YOUR_PUBLIC_URL' with your actual public URL later
+    const publicUrl = "YOUR_PUBLIC_URL";
+
+    res.json({
+        version: "1.0",
+        type: "rich",
+        title: "Live Countdown Timer",
+        provider_name: "My App",
+        html: `<iframe src="${publicUrl}/viewer.html" width="800" height="600" frameborder="0" allowfullscreen></iframe>`,
+        width: 800,
+        height: 600
+    });
+});
+// ------------------------------------
+
 // ให้ Express เสิร์ฟไฟล์ HTML จากโฟลเดอร์ public
 app.use(express.static('public'));
 
