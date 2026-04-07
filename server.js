@@ -20,14 +20,13 @@ app.use((req, res, next) => {
 
 // 2. Create the oEmbed endpoint
 app.get('/oembed', (req, res) => {
-    // IMPORTANT: Replace 'YOUR_PUBLIC_URL' with your actual public URL later
-    const publicUrl = "YOUR_PUBLIC_URL";
+    const publicUrl = "https://cc37-timer.etamarov.me";
 
     res.json({
         version: "1.0",
         type: "rich",
-        title: "Live Countdown Timer",
-        provider_name: "My App",
+        title: "ComCamp 37 - Timer",
+        provider_name: "ComCamp 37 - Timer",
         html: `<iframe src="${publicUrl}/viewer.html" width="800" height="600" frameborder="0" allowfullscreen></iframe>`,
         width: 800,
         height: 600
