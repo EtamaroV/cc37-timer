@@ -5,8 +5,6 @@ services:
     build: .
     container_name: cc37-timer
     restart: unless-stopped
-    ports:
-      - "3000:3000"
     networks:
       - caddy-net
 
