@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Timer Controller</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="/socket.io/socket.io.js"></script>
+</head>
+<body class="bg-gray-100 flex items-center justify-center min-h-screen">
+
+<div class="bg-white p-8 rounded-xl shadow-lg w-full max-w-sm text-center">
+    <h1 class="text-2xl font-bold mb-6 text-gray-700">Remote Timer</h1>
+
+    <div id="statusTime" class="text-6xl font-mono mb-8 tabular-nums font-bold text-blue-600">
+        05:00
+    </div>
+
+    <div class="flex gap-2 justify-center mb-6">
+        <button onclick="socket.emit('start')" class="flex-1 bg-green-500 hover:bg-green-600 text-white font-bold py-3 rounded transition">Start</button>
+        <button onclick="socket.emit('pause')" class="flex-1 bg-yellow-500 hover:bg-yellow-600 text-white font-bold py-3 rounded transition">Pause</button>
+        <button onclick="socket.emit('reset')" class="flex-1 bg-red-500 hover:bg-red-600 text-white font-bold py-3 rounded transition">Reset</button>
+    </div>
+
+    <div class="border-t pt-6">
+        <p class="text-sm text-gray-500 mb-2">Set Custom Time (Minutes)</p>
+        <div class="flex gap-2">
+            <input type="number" id="minInput" value="5" min="1" class="w-full border rounded px-3 py-2 text-center text-lg">
+            <button onclick="setTime()" class="bg-gray-800 hover:bg-gray-900 text-white font-bold py-2 px-4 rounded transition">Set</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    const socket = io();
+    const statusDisplay = document.getElementById('statusTime');
+
+    function formatTime(seconds) {
+        const m = Math.floor(seconds / 60).toString().padStart(2, '0');
+        const s = (seconds % 60).toString().padStart(2, '0');
+        return `${m}:${s}`;
+    }
+
+    socket.on('update', (data) => {
+        statusDisplay.innerText = formatTime(data.timeLeft);
+    });
+
+    function setTime() {
+        const minutes = parseInt(document.getElementById('minInput').value);
+        if (!isNaN(minutes) && minutes > 0) {
+            socket.emit('set_time', minutes * 60);
+        }
+    }
+</script>
+</body>
+</html>

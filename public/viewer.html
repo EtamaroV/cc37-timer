@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Timer Viewer</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="/socket.io/socket.io.js"></script>
+    <style>
+        /* ทำให้พื้นหลังโปร่งใสสำหรับ Canva */
+        body { background-color: transparent !important; }
+    </style>
+</head>
+<body class="flex items-center justify-center min-h-screen">
+
+<div id="display" class="text-9xl font-bold text-gray-800 tabular-nums drop-shadow-md">
+    05:00
+</div>
+
+<script>
+    const socket = io();
+    const display = document.getElementById('display');
+
+    function formatTime(seconds) {
+        const m = Math.floor(seconds / 60).toString().padStart(2, '0');
+        const s = (seconds % 60).toString().padStart(2, '0');
+        return `${m}:${s}`;
+    }
+
+    socket.on('update', (data) => {
+        display.innerText = formatTime(data.timeLeft);
+
+        // เปลี่ยนสีเป็นสีแดงถ้าเวลาหมด
+        if (data.timeLeft === 0) {
+            display.classList.add('text-red-500');
+            display.classList.remove('text-gray-800');
+        } else {
+            display.classList.remove('text-red-500');
+            display.classList.add('text-gray-800');
+        }
+    });
+</script>
+</body>
+</html>
